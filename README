@@ -1,0 +1,41 @@
+Unsupervised Credit Card Fraud Detection using K-Means Clustering
+Project Description
+This project aims to detect potential fraudulent credit card transactions using unsupervised machine learning techniques, specifically K-Means clustering. By identifying anomalous transaction patterns, the system can flag suspicious activities for further review, helping financial institutions mitigate losses due to fraud.
+Data Source
+The dataset used for this analysis is the Credit Card Transactions Dataset available on Kaggle, provided by priyamchoksi. It can be accessed via KaggleHub using the identifier priyamchoksi/credit-card-transactions-dataset.
+Notebook Outline and Key Steps
+1. Data Loading
+The credit_card_transactions.csv file was downloaded from Kaggle using kagglehub and loaded into a pandas DataFrame. Initial checks were performed to understand missing values, data types, and basic statistical summaries.
+2. Data Preprocessing
+Irrelevant columns such as Unnamed: 0, cc_num, first, last, street, trans_num, merch_zipcode, and unix_time were dropped. Date-time columns (trans_date_trans_time, dob) were converted to datetime objects for easier manipulation.
+3. Feature Engineering
+Several new features were engineered to enhance the clustering process:
+•	trans_hour: Extracted the hour of the transaction from trans_date_trans_time.
+•	age: Calculated the age of the cardholder at the time of the transaction.
+•	dist_to_merch: Computed the Euclidean distance between the cardholder's location (lat, long) and the merchant's location (merch_lat, merch_long).
+The final features selected for clustering were amt, city_pop, trans_hour, age, and dist_to_merch. These features were then scaled using StandardScaler.
+4. Optimal K Selection
+The Elbow Method (using inertia) and Silhouette Scores were employed to determine the optimal number of clusters (k) for the K-Means algorithm. A sample of 100,000 scaled data points was used to expedite this process. The plots generated visually indicated possible elbows and the silhouette scores helped in identifying a k that balances cluster cohesion and separation.
+5. K-Means Clustering
+Based on the Elbow Method and Silhouette Analysis (and user input), the optimal number of clusters was determined to be k=6. K-Means clustering was then applied to a sample of 100,000 scaled transactions, assigning each transaction to one of the k clusters.
+6. Anomaly Detection
+Outliers, which represent potential fraudulent transactions, were identified based on their distance from their respective cluster centroids. Transactions with the largest distances (top 1 percentile) were flagged as 'Anomalies'.
+Key Findings
+•	Optimal k Value: The optimal number of clusters chosen was k=6 based on the elbow method and silhouette score analysis. This choice was further validated by the resulting cluster distribution which allowed for effective anomaly isolation.
+•	Fraud Detection Rate: The unsupervised anomaly detection successfully identified 5.05% of the actual fraud cases within the sampled data, indicating its potential as a preliminary screening tool.
+•	Cluster Distribution: The clustering resulted in varied cluster sizes, with one of the clusters containing a significantly smaller number of transactions (1208). This smaller cluster closely correlates with the rare nature of fraudulent transactions, suggesting that these isolated clusters are strong candidates for anomalous behavior. The distribution of clusters was: Cluster 0: 31823, Cluster 1: 18033, Cluster 2: 3183, Cluster 3: 23072, Cluster 4: 1208, Cluster 5: 22681.
+How to Run This Notebook (Kaggle API Setup)
+To run this notebook and access the dataset, you need to set up your Kaggle API key:
+1.	Download kaggle.json: Go to your Kaggle account settings (https://www.kaggle.com/<your_username>/account). Scroll down to the 'API' section and click 'Create New API Token' to download the kaggle.json file.
+2.	Upload to Colab: In your Google Colab environment, execute the following Python code to upload the kaggle.json file. A file picker will appear, allowing you to select the downloaded file.
+3.	from google.colab import files
+files.upload()
+4.	Set up Directory and Permissions: After uploading, run these shell commands in a Colab code cell to create the necessary directory, move the kaggle.json file, and set appropriate permissions:
+5.	!mkdir -p ~/.kaggle
+!cp kaggle.json ~/.kaggle/
+!chmod 600 ~/.kaggle/kaggle.json
+This ensures that the Kaggle API can securely read your credentials.
+6.	Install kagglehub: If not already installed, run:
+7.	!pip install kagglehub
+Once these steps are completed, the notebook will be able to download the dataset automatically using kagglehub.dataset_download.
+
